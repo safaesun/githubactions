@@ -1,32 +1,40 @@
+
 name: CI/CD Pipeline
+
 on:
   push:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+
 jobs:
-test:
-  runs-on: ubuntu-latest
-  steps:
-    - name: Récipère le code du dépot sur le runner
-      uses: actions/checkout@v4
-exécutions:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code du dépôt
+        uses: actions/checkout@v4
+
       - name: Installer Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
           cache: 'pip'
+
       - name: Installer les dépendances
         run: pip install -r requirements.txt
+
       - name: Lancer les tests
         run: pytest -q
-build:
-  needs: test
-  runs-on: ubuntu-latest
-  steps:
-     - name: Récuperer le code
-       uses: actions/chechout@v4
-     - name: Construire l'image Docker
-       run: docker build -t myapp:${{github.sha}} .
-     - name: Confirmer le cuild
-       run: echo "Image construite avec le tag myapp:${GITHUB_SHA}"
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Construire l'image Docker
+        run: docker build -t myapp:${{ github.sha }} .
+
+      - name: Confirmer le build
+        run: echo "Image construite avec le tag myapp:${GITHUB_SHA}"
